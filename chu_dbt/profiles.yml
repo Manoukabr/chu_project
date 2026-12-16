@@ -3,4 +3,4 @@ chu_dbt:
   outputs:
     dev:
       type: duckdb
-      path: ../data/chu.duckdb
+      path: ../data/bronze/chu.duckdb
