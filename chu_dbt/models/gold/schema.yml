@@ -1,0 +1,218 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Dimension calendrier de la couche Gold (incluant les lignes sentinelles 0 et -1)."
+    columns:
+      - name: date_key
+        tests:
+          - unique
+          - not_null
+      - name: date_complete
+        tests:
+          - unique
+          - not_null:
+              config:
+                where: "date_key not in (0, -1)"
+
+  - name: dim_patient
+    description: "Dimension patient de la couche Gold avec clés sentinelles (0 = inconnu, -1 = non applicable)."
+    columns:
+      - name: patient_key
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_professionnel
+    description: "Dimension professionnel de santé de la couche Gold avec clés sentinelles."
+    columns:
+      - name: professionnel_key
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_diagnostic
+    description: "Dimension diagnostic médical de la couche Gold avec clés sentinelles."
+    columns:
+      - name: diagnostic_key
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_etablissement
+    description: "Dimension établissement de santé de la couche Gold avec clés sentinelles."
+    columns:
+      - name: etablissement_key
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_region
+    description: "Dimension région géographique de la couche Gold avec clés sentinelles."
+    columns:
+      - name: region_key
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_tranche_age
+    description: "Dimension tranche d'âge de la couche Gold avec clés sentinelles."
+    columns:
+      - name: tranche_age_key
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_type_evenement
+    description: "Dimension type d'événement (consultation, hospitalisation, décès) avec clés sentinelles."
+    columns:
+      - name: type_evenement_key
+        tests:
+          - unique
+          - not_null
+      - name: code_type_evenement
+        tests:
+          - not_null
+
+  - name: dim_population
+    description: "Dimension population par région et année de la couche Gold avec clés sentinelles."
+    columns:
+      - name: population_key
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_campagne
+    description: "Dimension campagne d'évaluation de la satisfaction (e-Satis) avec clés sentinelles."
+    columns:
+      - name: campagne_key
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_indicateur
+    description: "Dimension indicateur de satisfaction (e-Satis) avec clés sentinelles."
+    columns:
+      - name: indicateur_key
+        tests:
+          - unique
+          - not_null
+
+  - name: fct_evenement
+    description: "Table de faits unifiée des événements de soins et de décès au grain de l'événement."
+    columns:
+      - name: evenement_key
+        tests:
+          - unique
+          - not_null
+      - name: type_evenement_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_type_evenement')
+                field: type_evenement_key
+      - name: code_type_evenement
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['CONSULTATION', 'HOSPITALISATION', 'DECES']
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: patient_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_patient')
+                field: patient_key
+      - name: etablissement_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_etablissement')
+                field: etablissement_key
+      - name: region_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_key
+      - name: diagnostic_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_diagnostic')
+                field: diagnostic_key
+      - name: professionnel_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_professionnel')
+                field: professionnel_key
+      - name: tranche_age_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_tranche_age')
+                field: tranche_age_key
+      - name: nb_evenements
+        tests:
+          - not_null
+
+  - name: fct_satisfaction
+    description: "Table de faits des mesures de satisfaction patient (e-Satis) rattachée aux dimensions Gold."
+    columns:
+      - name: satisfaction_key
+        tests:
+          - unique
+          - not_null
+      - name: etablissement_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_etablissement')
+                field: etablissement_key
+      - name: region_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_key
+      - name: campagne_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_campagne')
+                field: campagne_key
+      - name: indicateur_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_indicateur')
+                field: indicateur_key
+      - name: population_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_population')
+                field: population_key
+      - name: statut_publication
+        tests:
+          - not_null
