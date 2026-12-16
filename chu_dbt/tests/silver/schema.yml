@@ -1,0 +1,6 @@
+version: 2
+
+tests:
+  - name: assert_slv_deces_dates_coherentes
+    config:
+      severity: warn
