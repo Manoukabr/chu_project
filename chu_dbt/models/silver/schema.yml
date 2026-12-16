@@ -1,0 +1,185 @@
+version: 2
+
+models:
+  - name: slv_etablissements
+    columns:
+      - name: organisation_id
+        tests:
+          - not_null
+          - unique
+
+  - name: slv_patients
+    columns:
+      - name: patient_id
+        tests:
+          - not_null
+          - unique
+
+  - name: slv_professionnels_sante
+    columns:
+      - name: professionnel_sante_id
+        tests:
+          - not_null
+          - unique
+      - name: code_specialite
+        tests:
+          - relationships:
+              to: ref('slv_specialites')
+              field: code_specialite
+              config:
+                severity: warn
+
+  - name: slv_specialites
+    columns:
+      - name: code_specialite
+        tests:
+          - not_null
+          - unique
+
+  - name: slv_diagnostics
+    columns:
+      - name: code_diagnostic
+        tests:
+          - not_null
+          - unique
+
+  - name: slv_mutuelles
+    columns:
+      - name: mutuelle_id
+        tests:
+          - not_null
+          - unique
+
+  - name: slv_medicaments
+    columns:
+      - name: code_cis
+        tests:
+          - not_null
+          - unique
+
+  - name: slv_laboratoires
+    columns:
+      - name: laboratoire_id
+        tests:
+          - not_null
+          - unique
+
+  - name: slv_consultations
+    columns:
+      - name: consultation_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_consultations')
+                field: consultation_id
+              config:
+                severity: warn
+      - name: patient_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('slv_patients')
+              field: patient_id
+              config:
+                severity: warn
+      - name: professionnel_sante_id
+        tests:
+          - relationships:
+              to: ref('slv_professionnels_sante')
+              field: professionnel_sante_id
+              config:
+                severity: warn
+      - name: code_diagnostic
+        tests:
+          - relationships:
+              to: ref('slv_diagnostics')
+              field: code_diagnostic
+              config:
+                severity: warn
+
+  - name: slv_hospitalisations
+    columns:
+      - name: hospitalisation_id
+        tests:
+          - not_null
+          - unique
+      - name: patient_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('slv_patients')
+              field: patient_id
+              config:
+                severity: warn
+      - name: organisation_id
+        tests:
+          - relationships:
+              to: ref('slv_etablissements')
+              field: organisation_id
+              config:
+                severity: warn
+      - name: code_diagnostic
+        tests:
+          - relationships:
+              to: ref('slv_diagnostics')
+              field: code_diagnostic
+              config:
+                severity: warn
+
+  - name: slv_salles
+    columns:
+      - name: salle_enregistrement_id
+        tests:
+          - not_null
+      - name: consultation_id
+        tests:
+          - relationships:
+              to: ref('slv_consultations')
+              field: consultation_id
+              config:
+                severity: warn
+
+  - name: slv_prescriptions
+    columns:
+      - name: consultation_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('slv_consultations')
+              field: consultation_id
+              config:
+                severity: warn
+      - name: code_cis
+        tests:
+          - not_null
+          - relationships:
+              to: ref('slv_medicaments')
+              field: code_cis
+              config:
+                severity: warn
+
+  - name: slv_adhesions
+    columns:
+      - name: patient_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('slv_patients')
+              field: patient_id
+              config:
+                severity: warn
+      - name: mutuelle_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('slv_mutuelles')
+              field: mutuelle_id
+              config:
+                severity: warn
+
+  - name: slv_deces
+    columns:
+      - name: date_deces
+        tests:
+          - not_null

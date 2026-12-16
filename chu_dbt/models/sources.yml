@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: bronze_postgres
+    config:
+      meta:
+        external_location: "../data/bronze/postgres/{name}.parquet"
+    tables:
+      - name: patient
+      - name: professionnel_de_sante
+      - name: consultation
+      - name: adher
+      - name: mutuelle
+      - name: specialites
+      - name: diagnostic
+      - name: prescription
+      - name: medicaments
+      - name: laboratoire
+      - name: salle
+
+  - name: bronze_files
+    config:
+      meta:
+        external_location: "../data/bronze/files/{name}.parquet"
+    tables:
+      - name: deces
+      - name: hospitalisations
+      - name: etablissement_sante

@@ -13,5 +13,7 @@ models:
   chu_dbt:
     silver:
       +materialized: table
+      +schema: silver
     gold:
       +materialized: table
+      +schema: gold
