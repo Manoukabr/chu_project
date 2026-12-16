@@ -1,6 +1,189 @@
 with indicateurs_source as (
+    -- Indicateurs 48h MCO (2017, 2019, 2020)
     select
-        cast(indicateur_bk as varchar) as indicateur_bk,
+        'SCORE_ALL_REA_AJUST'::varchar as indicateur_bk,
+        'SCORE_ALL_REA_AJUST'::varchar as code_indicateur,
+        'Score global ajusté (48h MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_ACCUEIL_REA_AJUST'::varchar as indicateur_bk,
+        'SCORE_ACCUEIL_REA_AJUST'::varchar as code_indicateur,
+        'Score accueil ajusté (48h MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_PECINF_REA_AJUST'::varchar as indicateur_bk,
+        'SCORE_PECINF_REA_AJUST'::varchar as code_indicateur,
+        'Score prise en charge infirmière ajusté (48h MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_PECMED_REA_AJUST'::varchar as indicateur_bk,
+        'SCORE_PECMED_REA_AJUST'::varchar as code_indicateur,
+        'Score prise en charge médicale ajusté (48h MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_CHAMBRE_REA_AJUST'::varchar as indicateur_bk,
+        'SCORE_CHAMBRE_REA_AJUST'::varchar as code_indicateur,
+        'Score chambre ajusté (48h MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_REPAS_REA_AJUST'::varchar as indicateur_bk,
+        'SCORE_REPAS_REA_AJUST'::varchar as code_indicateur,
+        'Score repas ajusté (48h MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_SORTIE_REA_AJUST'::varchar as indicateur_bk,
+        'SCORE_SORTIE_REA_AJUST'::varchar as code_indicateur,
+        'Score sortie ajusté (48h MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    -- Indicateurs Chirurgie Ambulatoire MCO (2019, 2020)
+    union all
+
+    select
+        'SCORE_ALL_AJUST'::varchar as indicateur_bk,
+        'SCORE_ALL_AJUST'::varchar as code_indicateur,
+        'Score global ajusté (Chirurgie ambulatoire MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_AVH_AJUST'::varchar as indicateur_bk,
+        'SCORE_AVH_AJUST'::varchar as code_indicateur,
+        'Score avant hospitalisation ajusté (Chirurgie ambulatoire MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_ACC_AJUST'::varchar as indicateur_bk,
+        'SCORE_ACC_AJUST'::varchar as code_indicateur,
+        'Score accueil ajusté (Chirurgie ambulatoire MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_PEC_AJUST'::varchar as indicateur_bk,
+        'SCORE_PEC_AJUST'::varchar as code_indicateur,
+        'Score prise en charge ajusté (Chirurgie ambulatoire MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_CER_AJUST'::varchar as indicateur_bk,
+        'SCORE_CER_AJUST'::varchar as code_indicateur,
+        'Score organisation / documents ajusté (Chirurgie ambulatoire MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'SCORE_OVS_AJUST'::varchar as indicateur_bk,
+        'SCORE_OVS_AJUST'::varchar as code_indicateur,
+        'Score sortie / suivi ajusté (Chirurgie ambulatoire MCO)'::varchar as libelle_indicateur,
+        'SCORE_AJUSTE'::varchar as nature_mesure,
+        'POINTS'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    -- Indicateurs de recommandation e-Satis (2019 et 2020)
+    union all
+
+    select
+        'TAUX_RECO_BRUT'::varchar as indicateur_bk,
+        'TAUX_RECO_BRUT'::varchar as code_indicateur,
+        'Taux de recommandation brut'::varchar as libelle_indicateur,
+        'TAUX_BRUT'::varchar as nature_mesure,
+        'POURCENTAGE'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        100.00::decimal(8, 2) as borne_max,
+        'MOYENNE_PONDEREE'::varchar as regle_agregation
+
+    union all
+
+    select
+        'NB_RECO_BRUT'::varchar as indicateur_bk,
+        'NB_RECO_BRUT'::varchar as code_indicateur,
+        'Nombre de réponses de recommandation brut'::varchar as libelle_indicateur,
+        'VOLUME_BRUT'::varchar as nature_mesure,
+        'REPONSES'::varchar as unite,
+        0.00::decimal(8, 2) as borne_min,
+        null::decimal(8, 2) as borne_max,
+        'SOMME'::varchar as regle_agregation
+),
+
+indicateurs_nettoyes as (
+    select
+        trim(cast(indicateur_bk as varchar)) as indicateur_bk,
         coalesce(nullif(trim(cast(code_indicateur as varchar)), ''), 'INCONNU') as code_indicateur,
         coalesce(nullif(trim(cast(libelle_indicateur as varchar)), ''), 'INCONNU') as libelle_indicateur,
         coalesce(nullif(trim(cast(nature_mesure as varchar)), ''), 'INCONNU') as nature_mesure,
@@ -8,18 +191,9 @@ with indicateurs_source as (
         cast(borne_min as decimal(8, 2)) as borne_min,
         cast(borne_max as decimal(8, 2)) as borne_max,
         coalesce(nullif(trim(cast(regle_agregation as varchar)), ''), 'NON_AGREGEABLE') as regle_agregation
-    from (
-        select
-            null::varchar as indicateur_bk,
-            null::varchar as code_indicateur,
-            null::varchar as libelle_indicateur,
-            null::varchar as nature_mesure,
-            null::varchar as unite,
-            null::decimal(8, 2) as borne_min,
-            null::decimal(8, 2) as borne_max,
-            null::varchar as regle_agregation
-    ) as vide
+    from indicateurs_source
     where indicateur_bk is not null
+      and trim(cast(indicateur_bk as varchar)) <> ''
 ),
 
 indicateurs_dedupliques as (
@@ -32,7 +206,7 @@ indicateurs_dedupliques as (
         borne_min,
         borne_max,
         regle_agregation
-    from indicateurs_source
+    from indicateurs_nettoyes
 ),
 
 indicateurs_enrichis as (

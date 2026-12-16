@@ -1,0 +1,15 @@
+version: 2
+
+seeds:
+  - name: population_regions
+    description: "Référentiel de population par région et année"
+    columns:
+      - name: code_region
+        tests:
+          - not_null
+      - name: annee
+        tests:
+          - not_null
+      - name: population
+        tests:
+          - not_null
