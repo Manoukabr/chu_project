@@ -1,0 +1,6 @@
+chu_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/chu.duckdb
