@@ -5,3 +5,4 @@ logs/
 dbt_packages/
 *.duckdb
 .env
+__pycache__/
