@@ -6,3 +6,5 @@ dbt_packages/
 *.duckdb
 .env
 __pycache__/
+
+restitution/powerbi_data/
