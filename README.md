@@ -52,6 +52,18 @@ Les données hospitalières et d'évaluation de la qualité (**e-Satis**) provie
 | **Qualité & lignage** | Contrôles manuels sans documentation centralisée | Tests dbt (`unique`, `not_null`, `relationships`, `accepted_values`) + `dbt docs` |
 | **Restitution & Git** | Fichier Power BI monolithique (`*.pbix` ~179 Mo) bloquant GitHub (`GH001`) | App **Streamlit** multi-pages + exports Parquet ; `*.pbix` et `data/` exclus via `.gitignore` |
 
+### Outils & limites de l'ancienne approche
+* **Outils :** requêtage direct **PostgreSQL** + fichiers plats (CSV/Excel), scripts ad hoc, et reporting monolithique **Power BI** (`.pbix` ~179 Mo).
+* **Limites :** logique métier dispersée (scripts / Power Query / DAX), absence de tests et de lignage automatisés, exposition potentielle de données nominatives en aval, et blocage GitHub sur la taille du binaire (`GH001`).
+
+### Limites de la nouvelle architecture (pistes d'amélioration)
+* **Scalabilité & concurrence :** **DuckDB** reste optimisé pour un usage analytique local / mono-utilisateur ; un passage à l'échelle multi-utilisateurs ou temps réel nécessiterait un warehouse distribué (BigQuery, Snowflake, etc.).
+* **Automatisation :** pas encore d'orchestrateur (Airflow/Dagster) ni de CI/CD GitHub Actions (`dbt parse` / `dbt test` automatisés sur PR).
+* **Traçabilité des rejets :** la journalisation systématique dans `data/rejets/` à chaque run d'ingestion reste à généraliser.
+* **Sécurité & RGPD :** le hachage **HMAC-SHA256** protège l'identifiant direct mais impose de sécuriser la clé (`.env`) et de surveiller les risques de ré-identification par croisement de quasi-identifiants.
+* **BI hors dépôt :** le fichier `.pbix` reste non versionné dans Git et dépend d'un stockage local ou externe.
+
+
 ---
 
 ## 2. Stack technique & Outils
