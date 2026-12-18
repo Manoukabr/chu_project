@@ -8,3 +8,7 @@ dbt_packages/
 __pycache__/
 
 restitution/powerbi_data/
+
+*.pbix
+
+*.pbix
