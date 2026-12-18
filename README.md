@@ -1,11 +1,8 @@
-
 # CHU Healthcare — Pipeline Data Local (DuckDB / dbt / Streamlit)
 
 Pipeline ELT local pour l'analyse de l'activité hospitalière (consultations, hospitalisations, décès, professionnels de santé et satisfaction **e-Satis**), structuré autour d'une architecture **Médaillon (Bronze / Silver / Gold)**, d'un **modèle en constellation** (**2 faits, 11 dimensions**) et d'une **pseudonymisation déterministe HMAC-SHA256**.
 
 ## 📌 Aperçu de l'architecture
-
-Le projet remplace un socle lourd par une exécution locale reproductible pour ingérer, transformer et gouverner les flux hospitaliers (`consultations`, `hospitalisations`, `deces`, `e-Satis`).
 
 ```mermaid
 flowchart LR
@@ -32,22 +29,29 @@ flowchart LR
   end
 ```
 
+Le pipeline repose sur une exécution locale reproductible :
+
+* **Ingestion (`collecte/`)** : extraction des sources PostgreSQL et fichiers plats vers Parquet (`data/bronze/`), avec pseudonymisation HMAC-SHA256 et suivi local des audits/rejets (`data/rejets/`).
+* **Transformation (`chu_dbt/`)** : orchestration **dbt + DuckDB** en couches Bronze, Silver et Gold avec clés sentinelles (`0` = inconnu, `-1` = non applicable).
+* **Restitution (`restitution/streamlit/`)** : application multi-pages Streamlit (avec repli de simulation si les marts sont absents) et bascule de thème.
+
 ---
 
-1. Contexte & Problématique métier
+## 1. Contexte & Problématique métier
 
-Les données hospitalières et d'évaluation de la qualité (e-Satis) proviennent de sources hétérogènes (bases relationnelles, exports plats, référentiels) et présentent des contraintes fortes :
+Les données hospitalières et d'évaluation de la qualité (**e-Satis**) proviennent de sources hétérogènes (bases relationnelles, exports plats, référentiels) et présentent des contraintes fortes :
 
-Exposition de données nominatives exigeant une pseudonymisation avant exploitation analytique.
-Hétérogénéité des clés, dates et référentiels (établissements, diagnostics, spécialités, médicaments).
-Besoin de restitutions fiables (tableaux de bord, exports Parquet, reporting BI) sans alourdir le dépôt Git avec des binaires volumineux.
-Limites de l'architecture actuelle (pistes d'amélioration)
-Scalabilité & concurrence : DuckDB reste optimisé pour un usage analytique local / mono-utilisateur ; un passage à l'échelle multi-utilisateurs ou temps réel nécessiterait un warehouse distribué (BigQuery, Snowflake, etc.).
-Automatisation : pas encore d'orchestrateur (Airflow/Dagster) ni de CI/CD GitHub Actions (dbt parse / dbt test automatisés sur PR).
-Traçabilité des rejets : la journalisation systématique dans data/rejets/ à chaque run d'ingestion reste à généraliser.
-Sécurité & RGPD : le hachage HMAC-SHA256 protège l'identifiant direct mais impose de sécuriser la clé (.env) et de surveiller les risques de ré-identification par croisement de quasi-identifiants.
-BI hors dépôt : le fichier .pbix reste non versionné dans Git et dépend d'un stockage local ou externe.
+* Exposition de données nominatives exigeant une pseudonymisation avant exploitation analytique.
+* Hétérogénéité des clés, dates et référentiels (établissements, diagnostics, spécialités, médicaments).
+* Besoin de restitutions fiables (tableaux de bord, exports Parquet, reporting BI) sans alourdir le dépôt Git avec des binaires volumineux.
 
+### Limites de l'architecture actuelle (pistes d'amélioration)
+
+* **Scalabilité & concurrence :** **DuckDB** reste optimisé pour un usage analytique local / mono-utilisateur ; un passage à l'échelle multi-utilisateurs ou temps réel nécessiterait un warehouse distribué (BigQuery, Snowflake, etc.).
+* **Automatisation :** pas encore d'orchestrateur (Airflow/Dagster) ni de CI/CD GitHub Actions (`dbt parse` / `dbt test` automatisés sur PR).
+* **Traçabilité des rejets :** la journalisation systématique dans `data/rejets/` à chaque run d'ingestion reste à généraliser.
+* **Sécurité & RGPD :** le hachage **HMAC-SHA256** protège l'identifiant direct mais impose de sécuriser la clé (`.env`) et de surveiller les risques de ré-identification par croisement de quasi-identifiants.
+* **BI hors dépôt :** le fichier `.pbix` reste non versionné dans Git et dépend d'un stockage local ou externe.
 
 ---
 
@@ -63,10 +67,12 @@ BI hors dépôt : le fichier .pbix reste non versionné dans Git et dépend d'un
 ## 3. Stratégie d'ingestion & Stockage
 
 Les flux sont isolés en deux familles de sources déclarées dans `chu_dbt/models/sources.yml` :
+
 * **`bronze_postgres`** (`../data/bronze/postgres/{name}.parquet`) : `patient`, `professionnel_de_sante`, `consultation`, `adher`, `mutuelle`, `specialites`, `diagnostic`, `prescription`, `medicaments`, `laboratoire`, `salle`.
 * **`bronze_files`** (`../data/bronze/files/{name}.parquet`) : `deces`, `hospitalisations`, `etablissement_sante`.
 
 ### Contrôle des rejets & audits locaux
+
 * Les anomalies et rapports de contrôle sont destinés à `data/rejets/` en local (hors Git).
 * L'absence de fichier de rejet correspond soit à **0 anomalie bloquante** sur le run courant, soit à l'absence d'export d'audit systématique dans le script d'ingestion.
 
@@ -115,5 +121,4 @@ dbt docs serve
 # 3. Application Streamlit
 cd C:\projet_emmanuel_kabore\data\chu_project\restitution\streamlit
 streamlit run app.py
-```
 ```
