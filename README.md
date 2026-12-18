@@ -146,3 +146,6 @@ dbt docs serve
 cd C:\projet_emmanuel_kabore\data\chu_project\restitution\streamlit
 streamlit run app.py
 ```
+## Auteur
+
+**Wend-managda Emmanuel Kaboré** — [GitHub](https://github.com/Manoukabr)
