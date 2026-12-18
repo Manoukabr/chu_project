@@ -105,6 +105,22 @@ Les flux sont isolés en deux familles de sources déclarées dans `chu_dbt/mode
 * **Catalogue & lignage :** générés via `dbt docs generate` et consultables sur `http://localhost:8080` (`dbt docs serve`).
 
 ---
+chu_project_pipeline/
+├── collecte/                 # Ingestion Python -> Parquet Bronze (HMAC-SHA256)
+├── chu_dbt/                  # Projet dbt Core (DuckDB)
+│   └── models/
+│       ├── sources.yml       # Déclaration bronze_postgres & bronze_files
+│       ├── silver/           # slv_*.sql + schema.yml
+│       └── gold/             # 2 faits, 11 dimensions + schema.yml
+├── restitution/
+│   ├── streamlit/            # app.py, pages/ & export_gold_to_parquet.py
+│   └── power_bi/             # Hors dépôt (*.pbix exclu via .gitignore)
+├── docs/                     # Captures (dbt_lineage.png)
+├── data/                     # Hors Git (sources/, bronze/, rejets/)
+├── .env.example              # Exemple de variables (sans clé)
+├── .gitignore
+├── requirements.txt
+└── README.md
 
 ## 7. Installation & Exécution locale
 
