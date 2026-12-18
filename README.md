@@ -105,6 +105,9 @@ Les flux sont isolés en deux familles de sources déclarées dans `chu_dbt/mode
 * **Catalogue & lignage :** générés via `dbt docs generate` et consultables sur `http://localhost:8080` (`dbt docs serve`).
 
 ---
+## Structure du dépôt
+
+```text
 chu_project_pipeline/
 ├── collecte/                 # Ingestion Python -> Parquet Bronze (HMAC-SHA256)
 ├── chu_dbt/                  # Projet dbt Core (DuckDB)
@@ -121,6 +124,7 @@ chu_project_pipeline/
 ├── .gitignore
 ├── requirements.txt
 └── README.md
+
 
 ## 7. Installation & Exécution locale
 
