@@ -34,34 +34,19 @@ flowchart LR
 
 ---
 
-## 1. Contexte & Problématique métier
+1. Contexte & Problématique métier
 
-Les données hospitalières et d'évaluation de la qualité (**e-Satis**) proviennent de sources hétérogènes (bases relationnelles, exports plats, référentiels) et présentent des contraintes fortes :
-* Exposition de données nominatives exigeant une pseudonymisation avant exploitation analytique.
-* Hétérogénéité des clés, dates et référentiels (établissements, diagnostics, spécialités, médicaments).
-* Besoin de restitutions fiables (tableaux de bord, exports Parquet, reporting BI) sans alourdir le dépôt Git avec des binaires volumineux.
+Les données hospitalières et d'évaluation de la qualité (e-Satis) proviennent de sources hétérogènes (bases relationnelles, exports plats, référentiels) et présentent des contraintes fortes :
 
-### Comparaison : Ancienne vs Nouvelle architecture
-
-| Critère | Ancienne approche | Nouvelle architecture (DuckDB / dbt / Streamlit) |
-| :--- | :--- | :--- |
-| **Ingestion & stockage** | Lectures directes des sources / fichiers locaux non standardisés | Extraction Python vers **Parquet** (`data/bronze/postgres`, `data/bronze/files`) |
-| **Sécurité & RGPD** | Risque d'exposition de données nominatives en aval | **Pseudonymisation déterministe HMAC-SHA256** à l'ingestion (clé isolée dans `.env`) |
-| **Transformations** | Scripts ad hoc ou logique métier dispersée dans les rapports BI | Pipeline **dbt Core + DuckDB** structuré en **Bronze / Silver / Gold** |
-| **Modélisation** | Jointures à la volée, gestion fragile des valeurs manquantes | **Modèle en constellation** (2 faits, 11 dimensions) avec **clés sentinelles** (`0` = inconnu, `-1` = N/A) |
-| **Qualité & lignage** | Contrôles manuels sans documentation centralisée | Tests dbt (`unique`, `not_null`, `relationships`, `accepted_values`) + `dbt docs` |
-| **Restitution & Git** | Fichier Power BI monolithique (`*.pbix` ~179 Mo) bloquant GitHub (`GH001`) | App **Streamlit** multi-pages + exports Parquet ; `*.pbix` et `data/` exclus via `.gitignore` |
-
-### Outils & limites de l'ancienne approche
-* **Outils :** requêtage direct **PostgreSQL** + fichiers plats (CSV/Excel), scripts ad hoc, et reporting monolithique **Power BI** (`.pbix` ~179 Mo).
-* **Limites :** logique métier dispersée (scripts / Power Query / DAX), absence de tests et de lignage automatisés, exposition potentielle de données nominatives en aval, et blocage GitHub sur la taille du binaire (`GH001`).
-
-### Limites de la nouvelle architecture (pistes d'amélioration)
-* **Scalabilité & concurrence :** **DuckDB** reste optimisé pour un usage analytique local / mono-utilisateur ; un passage à l'échelle multi-utilisateurs ou temps réel nécessiterait un warehouse distribué (BigQuery, Snowflake, etc.).
-* **Automatisation :** pas encore d'orchestrateur (Airflow/Dagster) ni de CI/CD GitHub Actions (`dbt parse` / `dbt test` automatisés sur PR).
-* **Traçabilité des rejets :** la journalisation systématique dans `data/rejets/` à chaque run d'ingestion reste à généraliser.
-* **Sécurité & RGPD :** le hachage **HMAC-SHA256** protège l'identifiant direct mais impose de sécuriser la clé (`.env`) et de surveiller les risques de ré-identification par croisement de quasi-identifiants.
-* **BI hors dépôt :** le fichier `.pbix` reste non versionné dans Git et dépend d'un stockage local ou externe.
+Exposition de données nominatives exigeant une pseudonymisation avant exploitation analytique.
+Hétérogénéité des clés, dates et référentiels (établissements, diagnostics, spécialités, médicaments).
+Besoin de restitutions fiables (tableaux de bord, exports Parquet, reporting BI) sans alourdir le dépôt Git avec des binaires volumineux.
+Limites de l'architecture actuelle (pistes d'amélioration)
+Scalabilité & concurrence : DuckDB reste optimisé pour un usage analytique local / mono-utilisateur ; un passage à l'échelle multi-utilisateurs ou temps réel nécessiterait un warehouse distribué (BigQuery, Snowflake, etc.).
+Automatisation : pas encore d'orchestrateur (Airflow/Dagster) ni de CI/CD GitHub Actions (dbt parse / dbt test automatisés sur PR).
+Traçabilité des rejets : la journalisation systématique dans data/rejets/ à chaque run d'ingestion reste à généraliser.
+Sécurité & RGPD : le hachage HMAC-SHA256 protège l'identifiant direct mais impose de sécuriser la clé (.env) et de surveiller les risques de ré-identification par croisement de quasi-identifiants.
+BI hors dépôt : le fichier .pbix reste non versionné dans Git et dépend d'un stockage local ou externe.
 
 
 ---
