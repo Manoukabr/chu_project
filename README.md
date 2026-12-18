@@ -125,6 +125,7 @@ chu_project_pipeline/
 ├── requirements.txt
 └── README.md
 
+```
 
 ## 7. Installation & Exécution locale
 
