@@ -1,111 +1,63 @@
-# CHU Healthcare — Pipeline Data Local (DuckDB / dbt / Streamlit)
+# chu_project_pipeline — Pipeline ELT Hospitalier (Médaillon)
 
-Pipeline ELT local pour l'analyse de l'activité hospitalière (consultations, hospitalisations, décès, professionnels de santé et satisfaction **e-Satis**), structuré autour d'une architecture **Médaillon (Bronze / Silver / Gold)**, d'un **modèle en constellation** (**2 faits, 11 dimensions**) et d'une **pseudonymisation déterministe HMAC-SHA256**.
+> Pipeline qui transforme des données hospitalières brutes en indicateurs fiables (consultations, hospitalisations, décès, satisfaction patients), avec pseudonymisation des données de santé.
 
-## 📌 Aperçu de l'architecture
+## 1. Ce que le projet permet d'éclairer
+
+* **Activité & parcours** : volumes et dynamiques des consultations, hospitalisations et décès.
+* **Satisfaction** : suivi des scores patients (ex. indicateurs type e-Satis / Q8).
+* **Pilotage territorial** : comparaisons par établissement (FINESS) et périodes sans exposer d'identités.
+
+---
+
+## 2. Contexte & Architecture
+
+Ce projet met en œuvre une architecture **ELT locale** suivant le pattern **Médaillon** (Bronze → Silver → Gold) :
 
 ```mermaid
 flowchart LR
-  subgraph SRC["1. Sources & Ingestion (collecte/)"]
-    PG["PostgreSQL\n(11 tables)"] --> BRZ["Parquet Bronze\n(HMAC-SHA256)"]
-    FLT["Fichiers plats\n(décès, hospit., ES)"] --> BRZ
-    BRZ -.-> REJ["data/rejets/\n(audit local, hors Git)"]
-  end
-
-  subgraph DBT["2. Transformation (DuckDB + dbt)"]
-    BRZ --> SLV["Silver (slv_*)\nNettoyage & tests"]
-    SLV --> GLD["Gold — Constellation\n2 faits · 11 dimensions\nClés sentinelles (0, -1)"]
-  end
-
-  subgraph GOV["3. Gouvernance & Qualité"]
-    ENV[".env (clé HMAC)"] -.-> BRZ
-    IGN[".gitignore\n(.env, data/, *.pbix)"] -.-> SRC
-    DOCS["dbt docs generate\n(localhost:8080)"] -.-> DBT
-  end
-
-  subgraph OUT["4. Restitution"]
-    GLD --> STR["Streamlit\n(multi-pages + repli)"]
-    GLD --> PRQ["Export Parquet\n(local / BI hors Git)"]
-  end
+    A[Sources Brutes<br/>Postgres / CSV / Excel] -->|Python + HMAC-SHA256| B[(Bronze<br/>Parquet)]
+    B -->|dbt Core + DuckDB| C[(Silver<br/>slv_* nettoyé)]
+    C -->|dbt Core + DuckDB| D[(Gold<br/>Constellation: 2 faits, 11 dims)]
+    D -->|Export Parquet / DuckDB| E[Restitution<br/>Streamlit & Power BI]
 ```
 
-Le pipeline repose sur une exécution locale reproductible :
-
-* **Ingestion (`collecte/`)** : extraction des sources PostgreSQL et fichiers plats vers Parquet (`data/bronze/`), avec pseudonymisation HMAC-SHA256 et suivi local des audits/rejets (`data/rejets/`).
-* **Transformation (`chu_dbt/`)** : orchestration **dbt + DuckDB** en couches Bronze, Silver et Gold avec clés sentinelles (`0` = inconnu, `-1` = non applicable).
-* **Restitution (`restitution/streamlit/`)** : application multi-pages Streamlit (avec repli de simulation si les marts sont absents) et bascule de thème.
+* **Ingestion (`collecte/`)** : extraction des données sources, pseudonymisation déterministe (**HMAC-SHA256**) et stockage en **Parquet** dans la couche Bronze.
+* **Transformation (`chu_dbt/`)** : nettoyage, typage, jointures et agrégations orchestrés avec **dbt Core** sur **DuckDB**.
+* **Restitution (`restitution/`)** : application multi-pages **Streamlit** (et Power BI hors dépôt).
 
 ---
 
-## 1. Contexte & Problématique métier
+## 3. Modélisation (Constellation & Lignage dbt)
 
-Les données hospitalières et d'évaluation de la qualité (**e-Satis**) proviennent de sources hétérogènes (bases relationnelles, exports plats, référentiels) et présentent des contraintes fortes :
+La couche **Gold** repose sur un schéma en **constellation** :
 
-* Exposition de données nominatives exigeant une pseudonymisation avant exploitation analytique.
-* Hétérogénéité des clés, dates et référentiels (établissements, diagnostics, spécialités, médicaments).
-* Besoin de restitutions fiables (tableaux de bord, exports Parquet, reporting BI) sans alourdir le dépôt Git avec des binaires volumineux.
+* **2 tables de faits** (événements patient : consultations, hospitalisations, décès ; satisfaction).
+* **11 dimensions partagées** (temps, établissement/FINESS, patient pseudonymisé, pathologie, etc.).
+* **Clés sentinelles (`0`, `-1`)** pour rattacher proprement les valeurs non renseignées ou absentes sans casser les jointures.
 
-### Limites de l'architecture actuelle (pistes d'amélioration)
-
-* **Scalabilité & concurrence :** **DuckDB** reste optimisé pour un usage analytique local / mono-utilisateur ; un passage à l'échelle multi-utilisateurs ou temps réel nécessiterait un warehouse distribué (BigQuery, Snowflake, etc.).
-* **Automatisation :** pas encore d'orchestrateur (Airflow/Dagster) ni de CI/CD GitHub Actions (`dbt parse` / `dbt test` automatisés sur PR).
-* **Traçabilité des rejets :** la journalisation systématique dans `data/rejets/` à chaque run d'ingestion reste à généraliser.
-* **Sécurité & RGPD :** le hachage **HMAC-SHA256** protège l'identifiant direct mais impose de sécuriser la clé (`.env`) et de surveiller les risques de ré-identification par croisement de quasi-identifiants.
-* **BI hors dépôt :** le fichier `.pbix` reste non versionné dans Git et dépend d'un stockage local ou externe.
+![Lignage dbt](docs/dbt_lineage.png)
 
 ---
 
-## 2. Stack technique & Outils
+## 4. Aperçu de la restitution (Streamlit)
 
-* **Ingestion :** Python (`collecte/`) vers fichiers **Parquet** (`data/bronze/postgres`, `data/bronze/files`).
-* **Environnement :** `.venv` piloté via `requirements.txt` (cible Windows/PowerShell).
-* **Warehouse local & transformation :** **DuckDB** + **dbt Core** (`chu_dbt/`, `models/sources.yml`, `models/silver/schema.yml`, `models/gold/schema.yml`).
-* **Restitution :** **Streamlit** (`restitution/streamlit/app.py` + `pages/`) et exports Parquet (`restitution/export_gold_to_parquet.py`) ; reporting Power BI conservé hors dépôt.
+*(Les données réelles et le fichier `.duckdb` étant exclus du dépôt pour des raisons de confidentialité, ces captures illustrent le résultat final sur des indicateurs agrégés.)*
 
----
-
-## 3. Stratégie d'ingestion & Stockage
-
-Les flux sont isolés en deux familles de sources déclarées dans `chu_dbt/models/sources.yml` :
-
-* **`bronze_postgres`** (`../data/bronze/postgres/{name}.parquet`) : `patient`, `professionnel_de_sante`, `consultation`, `adher`, `mutuelle`, `specialites`, `diagnostic`, `prescription`, `medicaments`, `laboratoire`, `salle`.
-* **`bronze_files`** (`../data/bronze/files/{name}.parquet`) : `deces`, `hospitalisations`, `etablissement_sante`.
-
-### Contrôle des rejets & audits locaux
-
-* Les anomalies et rapports de contrôle sont destinés à `data/rejets/` en local (hors Git).
-* L'absence de fichier de rejet correspond soit à **0 anomalie bloquante** sur le run courant, soit à l'absence d'export d'audit systématique dans le script d'ingestion.
+![Aperçu du dashboard Streamlit](docs/dashboard_overview.png)
 
 ---
 
-## 4. Modélisation multicouche (Médaillon & Constellation)
+## 5. Gouvernance, Sécurité & Qualité
 
-* **🥉 Bronze (`sources.yml`)** : déclaration des sources Parquet externes.
-* **🥈 Silver (`models/silver/slv_*.sql`)** : nettoyage, typage et référentiels (`slv_patients`, `slv_etablissements`, `slv_professionnels_sante`, `slv_specialites`, `slv_diagnostics`, `slv_mutuelles`, `slv_medicaments`, `slv_laboratoires`, `slv_consultations`, `slv_hospitalisations`, `slv_salles`, `slv_prescriptions`, `slv_adhesions`, `slv_deces`).
-* **🥇 Gold (modèle en constellation)** :
-  * **Faits (2)** : `fct_evenement`, `fct_satisfaction`.
-  * **Dimensions (11)** : `dim_date`, `dim_patient`, `dim_professionnel`, `dim_diagnostic`, `dim_etablissement`, `dim_region`, `dim_tranche_age`, `dim_type_evenement`, `dim_population`, `dim_campagne`, `dim_indicateur`.
-
-### Lignage dbt (DAG)
-![Lignage dbt CHU Healthcare](docs/dbt_lineage.png)
+* **Pseudonymisation** : hachage déterministe **HMAC-SHA256** avec clé secrète stockée hors du dépôt (`.env`).
+* **Hygiène Git (`.gitignore`)** : exclusion stricte de `data/`, `.env`, `*.duckdb` et `*.pbix`.
+* **Tests dbt** : `unique`, `not_null`, `relationships` et `accepted_values` (`CONSULTATION`, `HOSPITALISATION`, `DECES` sur `fct_evenement`).
+* **Catalogue & lignage** : générés via `dbt docs generate` et consultables en local (`dbt docs serve`).
 
 ---
 
-## 5. Gouvernance, Sécurité & Hygiène Git
-
-* **Pseudonymisation :** hachage déterministe **HMAC-SHA256** à l'ingestion ; la clé reste dans `.env` (jamais commitée).
-* **Exclusions (`.gitignore`) :** `.env`, `.venv/`, `data/` (`sources/`, `bronze/`, `rejets/`), `*.duckdb`, `chu_dbt/target/`, `chu_dbt/logs/`, `restitution/powerbi_data/`, `*.pbix`.
-* **Limite GitHub (`GH001`) :** `restitution/power_bi/chu_reporting.pbix` (179,46 Mo > 100 Mo) a été purgé de l'historique `main` et conservé hors dépôt (stockage local / release).
-
----
-
-## 6. Qualité des données & Documentation dbt
-
-* **Tests :** `unique`, `not_null`, `relationships` (avec `severity: warn` sur certaines jointures Silver) et `accepted_values` (`CONSULTATION`, `HOSPITALISATION`, `DECES` sur `fct_evenement`).
-* **Catalogue & lignage :** générés via `dbt docs generate` et consultables sur `http://localhost:8080` (`dbt docs serve`).
-
----
-## Structure du dépôt
+## 6. Structure du dépôt
 
 ```text
 chu_project_pipeline/
@@ -118,16 +70,19 @@ chu_project_pipeline/
 ├── restitution/
 │   ├── streamlit/            # app.py, pages/ & export_gold_to_parquet.py
 │   └── power_bi/             # Hors dépôt (*.pbix exclu via .gitignore)
-├── docs/                     # Captures (dbt_lineage.png)
+├── docs/                     # Captures (dbt_lineage.png, dashboard_overview.png)
 ├── data/                     # Hors Git (sources/, bronze/, rejets/)
 ├── .env.example              # Exemple de variables (sans clé)
 ├── .gitignore
 ├── requirements.txt
 └── README.md
-
 ```
 
+---
+
 ## 7. Installation & Exécution locale
+
+> **Note** : les données sources n'étant pas versionnées dans ce dépôt (`data/` exclu via `.gitignore`), la démonstration complète du pipeline s'appuie sur le schéma d'architecture, le DAG dbt et les captures ci-dessus. Pour exécuter le projet en local, placez vos sources dans `data/sources/` et configurez `.env` à partir de `.env.example`.
 
 ```powershell
 # 1. Environnement
@@ -136,16 +91,28 @@ python -m venv .venv
 pip install -r requirements.txt
 
 # 2. dbt (tests + documentation)
-cd C:\projet_emmanuel_kabore\data\chu_project\chu_dbt
+cd chu_dbt
 dbt run
 dbt test
 dbt docs generate
 dbt docs serve
 
 # 3. Application Streamlit
-cd C:\projet_emmanuel_kabore\data\chu_project\restitution\streamlit
+cd ..\restitution\streamlit
 streamlit run app.py
 ```
+
+---
+
+## 8. Mini-glossaire
+
+* **FINESS** : identifiant officiel des établissements sanitaires et médico-sociaux en France.
+* **e-Satis** : dispositif national de mesure de la satisfaction et de l'expérience des patients.
+* **Constellation** : schéma analytique articulé autour de plusieurs tables de faits partageant des dimensions communes.
+* **Clés sentinelles (`0`, `-1`)** : valeurs techniques déterministes pour rattacher proprement les cas non renseignés ou absents sans casser les jointures.
+
+---
+
 ## Auteur
 
-**Wend-managda Emmanuel Kaboré** — [GitHub](https://github.com/Manoukabr)
+**Emmanuel Kaboré** — [GitHub](https://github.com/Manoukabr)
