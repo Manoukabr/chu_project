@@ -1,3 +1,4 @@
+```markdown
 # CHU Healthcare — Pipeline Data Local (DuckDB / dbt / Streamlit)
 
 Pipeline ELT local pour l'analyse de l'activité hospitalière (consultations, hospitalisations, décès, professionnels de santé et satisfaction **e-Satis**), structuré autour d'une architecture **Médaillon (Bronze / Silver / Gold)**, d'un **modèle en constellation** (**2 faits, 11 dimensions**) et d'une **pseudonymisation déterministe HMAC-SHA256**.
@@ -29,7 +30,7 @@ flowchart LR
     GLD --> STR["Streamlit\n(multi-pages + repli)"]
     GLD --> PRQ["Export Parquet\n(local / BI hors Git)"]
   end
-
+```
 
 ---
 
