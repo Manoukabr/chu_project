@@ -86,6 +86,9 @@ Les flux sont isolés en deux familles de sources déclarées dans `chu_dbt/mode
   * **Faits (2)** : `fct_evenement`, `fct_satisfaction`.
   * **Dimensions (11)** : `dim_date`, `dim_patient`, `dim_professionnel`, `dim_diagnostic`, `dim_etablissement`, `dim_region`, `dim_tranche_age`, `dim_type_evenement`, `dim_population`, `dim_campagne`, `dim_indicateur`.
 
+### Lignage dbt (DAG)
+![Lignage dbt CHU Healthcare](docs/dbt_lineage.png)
+
 ---
 
 ## 5. Gouvernance, Sécurité & Hygiène Git
